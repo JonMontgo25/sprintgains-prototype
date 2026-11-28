@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SprintGains v0.02
 
-## Getting Started
+The smallest fully working version of SprintGains: create an account, plan a
+two-week training sprint, log how each activity went, and finish the sprint
+with a retro. Requirements: `Sprintgains/v.02/Requirements.md` in the project files.
 
-First, run the development server:
+The original clickable prototype (v0.01) is kept in `prototype-v0.01/`.
+
+## How it's built
+
+| Part | Choice |
+| --- | --- |
+| Front end | Next.js 16 (App Router), plain CSS in `app/globals.css` |
+| Back end | Next.js server actions in the same app (`app/actions.ts`) |
+| Database | Neon Postgres, schema `sprintgains` (`db/schema_v2.sql`) |
+| Sign-in | Neon Auth (`@neon/auth`), wrapped in `lib/auth.ts` |
+| Hosting | Cloudflare Workers via `@opennextjs/cloudflare` |
+
+The app talks to Neon over HTTPS with the Neon serverless driver, so no
+Hyperdrive or TCP connection setup is needed on Workers.
+
+Product rules enforced in both the app and the database: sprints start on a
+Monday and last 14 days, at most two activities per day, one open sprint per
+user, notes up to 500 characters. The plan is locked once a sprint starts;
+results can be logged for today and earlier days until the retro is finished.
+
+## Code map
+
+- `app/(auth)/` sign up and sign in pages
+- `app/(app)/page.tsx` Dashboard
+- `app/(app)/plan/` plan a sprint
+- `app/(app)/sprints/[id]/` sprint calendar, `days/[date]` day details, `retro` retro
+- `app/(app)/activities/[id]/log` log a result, `edit` edit a planned activity
+- `app/(app)/history` past sprints
+- `lib/data.ts` queries and product rules, `lib/dates.ts` date math
+
+## Run it locally
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With a Neon database, set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and
+`NEON_AUTH_COOKIE_SECRET`. Without Neon, you can use a local Postgres:
+load `db/schema_v2.sql`, then set `DATABASE_DRIVER=pg` and
+`SPRINTGAINS_DEV_AUTH=1` (a fake sign-in that only works in `next dev`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy (Cloudflare Workers Builds)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Connected once in the Cloudflare dashboard (Workers & Pages → Create →
+Import a repository). Every push to `main` builds and deploys.
 
-## Learn More
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Secrets (Worker → Settings → Variables and Secrets): `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`
+- `NEON_AUTH_BASE_URL` is set in `wrangler.jsonc`
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The deployed address must be added to Neon Auth's trusted domains.

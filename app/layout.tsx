@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+import { TimezoneSync } from "@/components/TimezoneSync";
 
 export const metadata: Metadata = {
-  title: "SprintGains Prototype",
-  description: "Unleash your potential.",
+  title: "SprintGains",
+  description: "Two-week training sprints, logged honestly, improved every retro.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${outfit.variable} antialiased`}>
+      <body>
+        <TimezoneSync />
         {children}
       </body>
     </html>

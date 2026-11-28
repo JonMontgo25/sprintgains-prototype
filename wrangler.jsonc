@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sprintgains",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  // Secrets (set in the Cloudflare dashboard, never committed):
+  //   DATABASE_URL, NEON_AUTH_COOKIE_SECRET
+  "vars": {
+    "NEON_AUTH_BASE_URL": "https://ep-odd-union-bcy2y66q.neonauth.c-16.us-east-1.aws.neon.tech/neondb/auth"
+  }
+}
