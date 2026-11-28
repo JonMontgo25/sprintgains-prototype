@@ -9,6 +9,14 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Served on sprintgains.app (Cloudflare creates the DNS records and
+  // certificate). The domain must be an active zone in this account first.
+  "routes": [
+    { "pattern": "sprintgains.app", "custom_domain": true },
+    { "pattern": "www.sprintgains.app", "custom_domain": true }
+  ],
+  // Setting routes turns workers.dev off by default; keep it as a backup URL.
+  "workers_dev": true,
   // Secrets (set in the Cloudflare dashboard, never committed):
   //   DATABASE_URL, NEON_AUTH_COOKIE_SECRET
   "vars": {

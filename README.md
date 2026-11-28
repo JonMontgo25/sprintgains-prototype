@@ -57,4 +57,4 @@ Import a repository). Every push to `main` builds and deploys.
 - Secrets (Worker → Settings → Variables and Secrets): `DATABASE_URL`, `NEON_AUTH_COOKIE_SECRET`
 - `NEON_AUTH_BASE_URL` is set in `wrangler.jsonc`
 
-The deployed address must be added to Neon Auth's trusted domains.
+Live at https://sprintgains.app (custom domains in `wrangler.jsonc`; the zone must be active in the Cloudflare account). Every address the app is served on must be in Neon Auth's trusted domains: sprintgains.app, www.sprintgains.app and the workers.dev URL are.
