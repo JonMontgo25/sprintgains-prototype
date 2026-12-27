@@ -21,5 +21,13 @@
   //   DATABASE_URL, NEON_AUTH_COOKIE_SECRET
   "vars": {
     "NEON_AUTH_BASE_URL": "https://ep-odd-union-bcy2y66q.neonauth.c-16.us-east-1.aws.neon.tech/neondb/auth"
+  },
+  // Settings for pull request previews, which don't inherit anything above.
+  // They are deliberately not connected to the live sign-in or database, so
+  // a preview build proves the app builds and deploys, but nobody can sign in.
+  "previews": {
+    "vars": {
+      "NEON_AUTH_BASE_URL": "https://preview-auth-not-configured.invalid"
+    }
   }
 }
