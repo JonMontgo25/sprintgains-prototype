@@ -41,6 +41,7 @@ export default async function RetroPage({ params, searchParams }: { params: Prom
 
       <div className="retro-layout">
         <aside className="retro-days" aria-label="Sprint days">
+          <h2 className="phone-only">Day by day</h2>
           {sprintDays(sprint.start_date).map((d) => {
             const list = activities.filter((a) => a.scheduled_date === d);
             return (

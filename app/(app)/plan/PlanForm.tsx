@@ -139,7 +139,10 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
             const list = activities.filter((a) => a.date === d);
             return (
               <div key={d} className="cal-day plan-day">
-                <div className="cal-date">{fmt(d, { month: "short", day: "numeric" })}</div>
+                <div className="cal-date">
+                  <span className="phone-only">{fmt(d, { weekday: "short" })}</span>
+                  {fmt(d, { month: "short", day: "numeric" })}
+                </div>
                 {list.map((a) => (
                   <div key={a.key} className="chip r-none plan-chip">
                     <span>{a.name} <span className="chip-target">{targetText(a)}</span></span>

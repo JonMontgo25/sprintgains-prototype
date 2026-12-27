@@ -23,7 +23,7 @@ export default async function DayPage({ params }: { params: Promise<{ id: string
 
   return (
     <div className="stack">
-      <p className="small"><Link href={`/sprints/${sprint.sprint_id}`}>← Back to {sprint.sprint_name}</Link></p>
+      <p className="small"><Link className="tap" href={`/sprints/${sprint.sprint_id}`}>← Back to {sprint.sprint_name}</Link></p>
       <div className="day-head">
         <h1>{fmtLong(date)}{date === today && <span className="today-tag">Today</span>}</h1>
         <div className="row">
