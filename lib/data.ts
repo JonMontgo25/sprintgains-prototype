@@ -54,8 +54,18 @@ export type ActivityType = { activity_type_id: number; activity_type_name: strin
 export type SprintState = "upcoming" | "active" | "ended" | "completed";
 
 export async function userToday(): Promise<ISODate> {
-  const tz = (await cookies()).get("tz")?.value ?? DEFAULT_TZ;
-  return todayIn(decodeURIComponent(tz));
+  return todayIn(await userTimezone());
+}
+
+/** The browser's timezone, or the default if the cookie is missing or invalid. */
+export async function userTimezone(): Promise<string> {
+  try {
+    const tz = decodeURIComponent((await cookies()).get("tz")?.value ?? DEFAULT_TZ);
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return DEFAULT_TZ;
+  }
 }
 
 export function sprintState(s: Sprint, today: ISODate): SprintState {

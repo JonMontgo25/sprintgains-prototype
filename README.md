@@ -35,6 +35,18 @@ results can be logged for today and earlier days until the retro is finished.
 - `app/(app)/feedback` feedback form, saved to the `feedback` table with the user's account
 - `lib/data.ts` queries and product rules, `lib/dates.ts` date math
 
+## Admin dashboard
+
+`/admin` opens only for users whose Neon Auth role is `admin`; everyone else
+gets "not found". To add or remove an admin: Neon Console → Auth → Users →
+Make admin. Every admin page and action calls `requireAdmin()` itself.
+Pages are in `app/(app)/admin/`, their queries in `lib/admin.ts`.
+
+## Database changes
+
+`db/schema_v2.sql` is the base; files in `db/migrations/` are applied after it
+in name order, each before the code that needs it is deployed.
+
 ## Run it locally
 
 ```bash
