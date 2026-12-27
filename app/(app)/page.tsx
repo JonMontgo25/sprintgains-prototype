@@ -75,7 +75,7 @@ export default async function Dashboard() {
 
       <Goals goals={goals} compact />
       <p className="muted small">
-        <Link href="/sprint">See the whole sprint →</Link>
+        <Link className="tap" href="/sprint">See the whole sprint →</Link>
       </p>
     </div>
   );

@@ -36,6 +36,7 @@ export default async function SprintPage({ params }: { params: Promise<{ id: str
           return (
             <Link key={d} href={`/sprints/${sprint.sprint_id}/days/${d}`} className={`cal-day${d === today ? " today" : ""}${d < today ? " past" : ""}`}>
               <div className="cal-date">
+                <span className="phone-only">{fmt(d, { weekday: "short" })}</span>
                 {fmt(d, { month: "short", day: "numeric" })}
                 {d === today && <span className="today-tag">Today</span>}
               </div>

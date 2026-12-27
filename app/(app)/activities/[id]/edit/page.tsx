@@ -18,7 +18,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="stack narrow">
-      <p className="small"><Link href={back}>← Back</Link></p>
+      <p className="small"><Link className="tap" href={back}>← Back</Link></p>
       <h1>Edit activity</h1>
       <p className="muted">{fmtLong(a.scheduled_date)}</p>
       {canEditPlan(sprint, today) ? (

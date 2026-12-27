@@ -19,7 +19,7 @@ export default async function LogPage({ params, searchParams }: { params: Promis
 
   return (
     <div className="stack narrow">
-      <p className="small"><Link href={back}>← Back</Link></p>
+      <p className="small"><Link className="tap" href={back}>← Back</Link></p>
       <h1>Log result</h1>
       <div className={`activity r-${a.result ?? "none"}`}>
         <div className="activity-head"><strong>{a.activity_name}</strong><ResultBadge result={a.result} /></div>
