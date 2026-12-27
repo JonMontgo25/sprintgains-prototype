@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import type { CopyItem } from "./copy";
 import { one, query } from "./db";
 import { DEFAULT_TZ, ISODate, todayIn, daysBetween } from "./dates";
 
@@ -142,14 +143,6 @@ export function getActivities(sprintId: string) {
   );
 }
 
-export function getDayActivities(sprintId: string, date: ISODate) {
-  return query<Activity>(
-    `SELECT ${ACTIVITY_COLS} FROM sprintgains.activity a JOIN sprintgains.activity_type t USING (activity_type_id)
-     WHERE a.sprint_id = $1 AND a.scheduled_date = $2 ORDER BY a.created_date`,
-    [sprintId, date],
-  );
-}
-
 /** An activity together with its sprint, only if it belongs to the user. */
 export async function getActivityForUser(userId: string, activityId: string) {
   if (!isUuid(activityId)) return null;
@@ -182,6 +175,11 @@ export function targetLabel(a: Pick<Activity, "target_value" | "target_unit">) {
   const v = Number(a.target_value);
   const n = Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
   return `${n} ${a.target_unit === "min" ? "min" : a.target_unit}`;
+}
+
+/** What the copy dialog needs to know about a sprint's activities. */
+export function copyItems(activities: Activity[]): CopyItem[] {
+  return activities.map((a) => ({ id: a.activity_id, date: a.scheduled_date, label: `${a.activity_name} ${targetLabel(a)}` }));
 }
 
 export function stats(activities: Pick<Activity, "result">[]) {

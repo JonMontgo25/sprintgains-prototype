@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { addDays, fmtLong, isISODate } from "@/lib/dates";
-import { canEditPlan, canLog, getActivityTypes, getDayActivities, getSprint, userToday } from "@/lib/data";
+import { canEditPlan, canLog, copyItems, getActivities, getActivityTypes, getSprint, userToday } from "@/lib/data";
 import { deleteActivityAction } from "@/app/actions";
 import { ActivityBlock } from "@/components/ActivityBlock";
+import { CopyButton } from "@/components/CopyButton";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { AddActivityForm } from "./AddActivityForm";
 
@@ -14,10 +15,12 @@ export default async function DayPage({ params }: { params: Promise<{ id: string
   const sprint = await getSprint(user.id, id);
   if (!sprint || !isISODate(date) || date < sprint.start_date || date > sprint.end_date) notFound();
   const today = await userToday();
-  const activities = await getDayActivities(sprint.sprint_id, date);
+  const all = await getActivities(sprint.sprint_id);
+  const activities = all.filter((a) => a.scheduled_date === date);
   const editable = canEditPlan(sprint, today);
   const loggable = canLog(sprint, { scheduled_date: date }, today);
   const here = encodeURIComponent(`/sprints/${sprint.sprint_id}/days/${date}`);
+  const copy = { sprintId: sprint.sprint_id, start: sprint.start_date, items: copyItems(all) };
   const prev = addDays(date, -1);
   const next = addDays(date, 1);
 
@@ -43,6 +46,7 @@ export default async function DayPage({ params }: { params: Promise<{ id: string
             {editable && (
               <>
                 <Link className="btn small" href={`/activities/${a.activity_id}/edit`}>Edit</Link>
+                <CopyButton {...copy} source={{ kind: "activity", id: a.activity_id }}>Copy</CopyButton>
                 <form action={deleteActivityAction}>
                   <input type="hidden" name="activityId" value={a.activity_id} />
                   <ConfirmSubmit message={`Delete "${a.activity_name}" from your plan?`}>Delete</ConfirmSubmit>
@@ -52,6 +56,10 @@ export default async function DayPage({ params }: { params: Promise<{ id: string
           </ActivityBlock>
         ))}
       </div>
+
+      {editable && activities.length > 0 && (
+        <div className="row copy-row"><CopyButton {...copy} source={{ kind: "day", date }}>Copy this day</CopyButton></div>
+      )}
 
       {editable && activities.length < 2 && (
         <AddActivityForm sprintId={sprint.sprint_id} date={date} types={await getActivityTypes()} />
