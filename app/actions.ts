@@ -5,12 +5,13 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { one, query, transaction, pgCode, Statement } from "@/lib/db";
 import {
-  canBeginRetro, canEditPlan, canLog, getActivityForUser, getActivityTypes, getLastCompletedSprint,
+  canBeginRetro, canEditPlan, canLog, getActivities, getActivityForUser, getActivityTypes, getLastCompletedSprint,
   getOpenSprint, getSprint, safeReturn, userToday, RetroCategory, Result,
 } from "@/lib/data";
 import { addDays, isISODate, isMonday } from "@/lib/dates";
 import { fromForm, parseActivity, RawActivity } from "@/lib/activityInput";
 import { allowedStartMondays } from "@/lib/planning";
+import { MAX_PER_DAY } from "@/lib/copy";
 
 export type FormState = { error?: string } | null;
 
@@ -116,6 +117,43 @@ export async function addActivityAction(_prev: FormState, fd: FormData): Promise
   }
   revalidatePath("/", "layout");
   redirect(`/sprints/${sprintId}/days/${date}`);
+}
+
+/** Copies activities to other days of the same sprint. All the copies are saved, or none are. */
+export async function copyActivitiesAction(sprintId: string, copies: { id: string; date: string }[]): Promise<FormState> {
+  const user = await requireUser();
+  const r = await editableSprint(user.id, String(sprintId));
+  if ("error" in r) return { error: r.error };
+  if (!Array.isArray(copies) || copies.length === 0) return { error: "Choose at least one day." };
+
+  const existing = await getActivities(r.sprint.sprint_id);
+  const slots = new Map<string, number[]>();
+  for (const a of existing) slots.set(a.scheduled_date, [...(slots.get(a.scheduled_date) ?? []), a.slot]);
+
+  const statements: Statement[] = [];
+  for (const c of copies) {
+    const date = c?.date;
+    if (!isISODate(date) || date < r.sprint.start_date || date > r.sprint.end_date) return { error: "That day isn't in this sprint." };
+    if (!existing.some((a) => a.activity_id === c.id)) return { error: "An activity you're copying is no longer in this sprint. Refresh the page and try again." };
+    const used = slots.get(date) ?? [];
+    const slot = Array.from({ length: MAX_PER_DAY }, (_, i) => i + 1).find((n) => !used.includes(n));
+    if (!slot) return { error: "One of those days already has two activities. Refresh the page and try again." };
+    slots.set(date, [...used, slot]);
+    statements.push({
+      text: `INSERT INTO sprintgains.activity (sprint_id, scheduled_date, slot, activity_name, activity_type_id, custom_type_label, measure, target_value, target_unit)
+             SELECT sprint_id, $3::date, $4::smallint, activity_name, activity_type_id, custom_type_label, measure, target_value, target_unit
+             FROM sprintgains.activity WHERE activity_id = $1 AND sprint_id = $2`,
+      params: [c.id, r.sprint.sprint_id, date, slot],
+    });
+  }
+  try {
+    await transaction(statements);
+  } catch (e) {
+    if (pgCode(e) === "23505") return { error: "One of those days was just changed. Refresh the page and try again." };
+    throw e;
+  }
+  revalidatePath("/", "layout");
+  return null;
 }
 
 export async function updateActivityAction(_prev: FormState, fd: FormData): Promise<FormState> {

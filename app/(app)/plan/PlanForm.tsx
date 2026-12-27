@@ -3,7 +3,9 @@
 import { useActionState, useMemo, useState } from "react";
 import { createSprintAction } from "@/app/actions";
 import { ActivityFields, ActivityValues, EMPTY_ACTIVITY } from "@/components/ActivityFields";
+import { CopyDialog } from "@/components/CopyDialog";
 import { FormError } from "@/components/FormError";
+import { Copy, CopyItem, CopySource, MAX_PER_DAY } from "@/lib/copy";
 import type { ActivityType } from "@/lib/data";
 import { addDays, fmt, fmtLong, sprintDays } from "@/lib/dates";
 
@@ -21,6 +23,15 @@ function targetText(a: ActivityValues) {
   return `${Number(a.value)} ${a.measure === "time" ? "min" : a.unit}`;
 }
 
+function CopyIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M10.5 3v-.5a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1H3" />
+    </svg>
+  );
+}
+
 export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: string[] }) {
   const [state, action, pending] = useActionState(createSprintAction, null);
   const [name, setName] = useState("");
@@ -31,6 +42,7 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
   const [adding, setAdding] = useState<string | null>(null); // date being added to
   const [draft, setDraft] = useState<ActivityValues>(EMPTY_ACTIVITY);
   const [draftError, setDraftError] = useState<string | null>(null);
+  const [copying, setCopying] = useState<CopySource | null>(null);
   const [nextKey, setNextKey] = useState(1);
   const [clientError, setClientError] = useState<string | null>(null);
 
@@ -58,6 +70,18 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
     setActivities([...activities, { ...draft, key: nextKey, date: adding }]);
     setNextKey(nextKey + 1);
     setAdding(null);
+  }
+
+  const copyItems: CopyItem[] = activities.map((a) => ({ id: String(a.key), date: a.date, label: `${a.name.trim()} ${targetText(a)}` }));
+
+  function saveCopies(copies: Copy[]) {
+    const added = copies.flatMap((c, i) => {
+      const from = activities.find((a) => String(a.key) === c.id);
+      return from ? [{ ...from, key: nextKey + i, date: c.date }] : [];
+    });
+    setActivities([...activities, ...added]);
+    setNextKey(nextKey + copies.length);
+    setCopying(null);
   }
 
   const payload = JSON.stringify({
@@ -133,6 +157,12 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
       <section className="stack">
         <h2>Activities</h2>
         <p className="muted small">Add up to two activities to any day. Leave a day empty for rest.</p>
+        {activities.length > 0 && (
+          <div className="row">
+            {activities.some((a) => a.date < days[7]) && <button type="button" className="btn small" onClick={() => setCopying({ kind: "week", week: 1 })}>Copy week 1 to week 2</button>}
+            {activities.some((a) => a.date >= days[7]) && <button type="button" className="btn small" onClick={() => setCopying({ kind: "week", week: 2 })}>Copy week 2 to week 1</button>}
+          </div>
+        )}
         <div className="calendar">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="cal-head">{d}</div>)}
           {days.map((d) => {
@@ -146,14 +176,22 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
                 {list.map((a) => (
                   <div key={a.key} className="chip r-none plan-chip">
                     <span>{a.name} <span className="chip-target">{targetText(a)}</span></span>
-                    <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setActivities(activities.filter((x) => x.key !== a.key))}>×</button>
+                    <span className="chip-buttons">
+                      <button type="button" aria-label={`Copy ${a.name}`} title="Copy" onClick={() => setCopying({ kind: "activity", id: String(a.key) })}><CopyIcon /></button>
+                      <button type="button" aria-label={`Remove ${a.name}`} title="Remove" onClick={() => setActivities(activities.filter((x) => x.key !== a.key))}>×</button>
+                    </span>
                   </div>
                 ))}
-                {list.length < 2 && (
-                  <button type="button" className="btn small ghost" onClick={() => { setAdding(d); setDraft(EMPTY_ACTIVITY); setDraftError(null); }}>
-                    + Add
-                  </button>
-                )}
+                <div className="day-buttons">
+                  {list.length < MAX_PER_DAY && (
+                    <button type="button" className="btn small ghost" onClick={() => { setAdding(d); setDraft(EMPTY_ACTIVITY); setDraftError(null); }}>
+                      + Add
+                    </button>
+                  )}
+                  {list.length > 0 && (
+                    <button type="button" className="btn small ghost" aria-label={`Copy ${fmt(d)}`} onClick={() => setCopying({ kind: "day", date: d })}>Copy day</button>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -181,6 +219,8 @@ export function PlanForm({ types, mondays }: { types: ActivityType[]; mondays: s
           </div>
         </div>
       )}
+
+      {copying && <CopyDialog source={copying} items={copyItems} start={start} onCopy={saveCopies} onClose={() => setCopying(null)} />}
 
       <FormError error={clientError ?? state?.error} />
       <div>

@@ -21,7 +21,8 @@ Hyperdrive or TCP connection setup is needed on Workers.
 
 Product rules enforced in both the app and the database: sprints start on a
 Monday and last 14 days, at most two activities per day, one open sprint per
-user, notes up to 500 characters. The plan is locked once a sprint starts;
+user, notes up to 500 characters. Activities, days and weeks can be copied within a
+sprint; copies never replace what's already planned. The plan is locked once a sprint starts;
 results can be logged for today and earlier days until the retro is finished.
 
 ## Code map
@@ -33,7 +34,7 @@ results can be logged for today and earlier days until the retro is finished.
 - `app/(app)/activities/[id]/log` log a result, `edit` edit a planned activity
 - `app/(app)/history` past sprints
 - `app/(app)/feedback` feedback form, saved to the `feedback` table with the user's account
-- `lib/data.ts` queries and product rules, `lib/dates.ts` date math
+- `lib/data.ts` queries and product rules, `lib/dates.ts` date math, `lib/copy.ts` rules for copying activities, days and weeks
 
 ## Admin dashboard
 
