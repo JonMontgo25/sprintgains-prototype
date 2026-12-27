@@ -15,6 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/sprint">Sprint</Link>
           <Link href="/retro">Retro</Link>
           <Link href="/history">Past sprints</Link>
+          <Link href="/feedback">Feedback</Link>
         </nav>
         <details className="menu">
           <summary aria-label="Options">{user.firstname} ▾</summary>
