@@ -34,6 +34,18 @@ results can be logged for today and earlier days until the retro is finished.
 - `app/(app)/history` past sprints
 - `lib/data.ts` queries and product rules, `lib/dates.ts` date math
 
+## Admin dashboard
+
+`/admin` opens only for users whose Neon Auth role is `admin`; everyone else
+gets "not found". To add or remove an admin: Neon Console → Auth → Users →
+Make admin. Every admin page and action calls `requireAdmin()` itself.
+Pages are in `app/(app)/admin/`, their queries in `lib/admin.ts`.
+
+## Database changes
+
+`db/schema_v2.sql` is the base; files in `db/migrations/` are applied after it
+in name order, each before the code that needs it is deployed.
+
 ## Run it locally
 
 ```bash
@@ -44,7 +56,7 @@ npm run dev
 
 With a Neon database, set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and
 `NEON_AUTH_COOKIE_SECRET`. Without Neon, you can use a local Postgres:
-load `db/schema_v2.sql`, then set `DATABASE_DRIVER=pg` and
+load `db/schema_v2.sql` and then each file in `db/migrations/`, then set `DATABASE_DRIVER=pg` and
 `SPRINTGAINS_DEV_AUTH=1` (a fake sign-in that only works in `next dev`).
 
 ## Deploy (Cloudflare Workers Builds)

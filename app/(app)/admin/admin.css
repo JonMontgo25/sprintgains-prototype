@@ -1,0 +1,35 @@
+/* Admin dashboard only. Shared styles are in app/globals.css. */
+.admin-nav { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+.admin-nav a { text-decoration: none; font-weight: 500; }
+
+.tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.tile { display: grid; gap: .1rem; align-content: start; color: var(--text); text-decoration: none; }
+a.tile:hover { border-color: var(--accent); }
+.tile strong { font-size: 2rem; line-height: 1.2; }
+
+.admin-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.user-row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: .25rem 1rem; align-items: center; color: var(--text); text-decoration: none; }
+.user-row:hover { border-color: var(--accent); }
+.user-row > span { overflow-wrap: anywhere; }
+
+.search { display: flex; gap: .5rem; }
+.search input { flex: 1; min-width: 0; }
+.account-forms { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.account-forms form { display: grid; gap: .75rem; align-content: start; justify-items: start; }
+.account-forms label, .account-forms p { width: 100%; }
+.ok { color: var(--success); background: var(--success-bg); border-radius: 6px; padding: .5rem .75rem; }
+
+.filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.filters [aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.feedback-item { display: grid; gap: .6rem; }
+.feedback-item .notes { overflow-wrap: anywhere; }
+.f-new { --c: var(--accent); --cbg: #eef3fd; }
+.f-in_progress { --c: var(--partial); --cbg: var(--partial-bg); }
+.f-complete { --c: var(--success); --cbg: var(--success-bg); }
+.f-cancelled { --c: var(--none); --cbg: var(--none-bg); }
+
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .user-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-row > span:first-child { grid-column: 1 / -1; }
+}
