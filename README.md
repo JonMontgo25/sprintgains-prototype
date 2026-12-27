@@ -32,6 +32,7 @@ results can be logged for today and earlier days until the retro is finished.
 - `app/(app)/sprints/[id]/` sprint calendar, `days/[date]` day details, `retro` retro
 - `app/(app)/activities/[id]/log` log a result, `edit` edit a planned activity
 - `app/(app)/history` past sprints
+- `app/(app)/feedback` feedback form, saved to the `feedback` table with the user's account
 - `lib/data.ts` queries and product rules, `lib/dates.ts` date math
 
 ## Run it locally
@@ -44,7 +45,7 @@ npm run dev
 
 With a Neon database, set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and
 `NEON_AUTH_COOKIE_SECRET`. Without Neon, you can use a local Postgres:
-load `db/schema_v2.sql`, then set `DATABASE_DRIVER=pg` and
+load `db/schema_v2.sql` and then each file in `db/migrations/`, then set `DATABASE_DRIVER=pg` and
 `SPRINTGAINS_DEV_AUTH=1` (a fake sign-in that only works in `next dev`).
 
 ## Deploy (Cloudflare Workers Builds)
