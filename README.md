@@ -34,6 +34,7 @@ results can be logged for today and earlier days until the retro is finished.
 - `app/(app)/activities/[id]/log` log a result, `edit` edit a planned activity
 - `app/(app)/history` past sprints
 - `app/(app)/feedback` feedback form, saved to the `feedback` table with the user's account
+- `app/manifest.ts` name, icon and full-screen settings for installing on phones; `app/install` public page with the install steps
 - `lib/data.ts` queries and product rules, `lib/dates.ts` date math, `lib/copy.ts` rules for copying activities, days and weeks
 
 ## Admin dashboard
