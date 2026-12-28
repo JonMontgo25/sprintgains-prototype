@@ -22,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="menu-panel">
             <p className="muted small">{user.email}</p>
             {user.isAdmin && <Link href="/admin">Admin dashboard</Link>}
+            <Link href="/install" className="browser-only">Get the phone app</Link>
             <form action={signOutAction}>
               <button className="btn small">Sign out</button>
             </form>
